@@ -173,7 +173,6 @@ function initVisualBuilder() {
     html: canvas.innerHTML
   }];
   let activePageId = 'home';
-  let pageDialogMode = 'add';
 
   function getCurrentPage() {
     return pages.find(page => page.id === activePageId) || pages[0];
@@ -230,16 +229,41 @@ function initVisualBuilder() {
     saveState();
   }
 
-  function openPageNameDialog(mode) {
-    pageDialogMode = mode;
+  function openPageNameDialog() {
     const dialog = document.querySelector('#page-name-dialog');
     const input = document.querySelector('#page-name-input');
-    document.querySelector('#page-name-heading').textContent = mode === 'add' ? 'Add a page' : 'Rename page';
-    document.querySelector('#confirm-page-name').textContent = mode === 'add' ? 'Add page' : 'Save name';
-    input.value = mode === 'add' ? `Page ${pages.length + 1}` : getCurrentPage().name;
+    document.querySelector('#page-name-heading').textContent = 'Rename page';
+    document.querySelector('#confirm-page-name').textContent = 'Save name';
+    input.value = getCurrentPage().name;
     dialog.showModal();
     input.focus();
     input.select();
+  }
+
+  function createPage() {
+    updateCurrentPage();
+    let pageNumber = pages.length + 1;
+    while (pages.some(page => page.name === `Page ${pageNumber}`)) pageNumber += 1;
+    const name = `Page ${pageNumber}`;
+    const id = globalThis.crypto?.randomUUID?.() || `page-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const page = {
+      id,
+      name,
+      slug: pageSlug(name, id),
+      title: name,
+      background: '#ffffff',
+      html: [componentTemplates.navigation, componentTemplates.hero, componentTemplates.footer].join('')
+    };
+    pages.push(page);
+    activePageId = page.id;
+    canvas.innerHTML = page.html;
+    canvas.style.backgroundColor = page.background;
+    pageBackground.value = page.background;
+    document.querySelector('#page-title').value = page.title;
+    bindAll();
+    selectBlock(canvas.querySelector('[data-block="hero"]') || canvas.querySelector('.canvas-element'));
+    renderPageTabs();
+    commit();
   }
 
   function prepareEditableContent(block) {
@@ -441,8 +465,8 @@ function initVisualBuilder() {
     });
   });
 
-  document.querySelector('#add-page').addEventListener('click', () => openPageNameDialog('add'));
-  document.querySelector('#rename-page').addEventListener('click', () => openPageNameDialog('rename'));
+  document.querySelector('#add-page').addEventListener('click', createPage);
+  document.querySelector('#rename-page').addEventListener('click', openPageNameDialog);
   document.querySelector('#cancel-page-name').addEventListener('click', () => {
     document.querySelector('#page-name-dialog').close();
   });
@@ -450,37 +474,14 @@ function initVisualBuilder() {
     event.preventDefault();
     const name = document.querySelector('#page-name-input').value.trim();
     if (!name) return;
-    if (pageDialogMode === 'rename') {
-      const page = getCurrentPage();
-      const oldName = page.name;
-      page.name = name;
-      page.slug = pageSlug(name, page.id);
-      if (page.title === oldName) page.title = name;
-      document.querySelector('#page-title').value = page.title;
-      renderPageTabs();
-      commit();
-    } else {
-      updateCurrentPage();
-      const id = globalThis.crypto?.randomUUID?.() || `page-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const page = {
-        id,
-        name,
-        slug: pageSlug(name, id),
-        title: name,
-        background: '#ffffff',
-        html: [componentTemplates.navigation, componentTemplates.hero, componentTemplates.footer].join('')
-      };
-      pages.push(page);
-      activePageId = page.id;
-      canvas.innerHTML = page.html;
-      canvas.style.backgroundColor = page.background;
-      pageBackground.value = page.background;
-      document.querySelector('#page-title').value = page.title;
-      bindAll();
-      selectBlock(canvas.querySelector('.canvas-element'));
-      renderPageTabs();
-      commit();
-    }
+    const page = getCurrentPage();
+    const oldName = page.name;
+    page.name = name;
+    page.slug = pageSlug(name, page.id);
+    if (page.title === oldName) page.title = name;
+    document.querySelector('#page-title').value = page.title;
+    renderPageTabs();
+    commit();
     document.querySelector('#page-name-dialog').close();
   });
   document.querySelector('#delete-page').addEventListener('click', () => {
