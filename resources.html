@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>KPT Visual Website Builder</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="builder-page">
@@ -11,12 +12,12 @@
   <header class="site-header builder-header">
     <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a>
     <nav class="main-nav"><a href="products.html">Product <span class="chevron">⌄</span></a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="resources.html">Builder</a></nav>
-    <div class="header-actions"><a class="login" href="docs.html">Help</a><a class="button small" href="pricing.html">Start for Free</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    <div class="header-actions"><a class="login" href="login.html">Log in</a><a class="button small" href="index.html">View site</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </header>
 
   <main class="visual-builder" id="visual-builder">
     <div class="builder-toolbar">
-      <div class="toolbar-project"><span class="status-dot"></span><input id="project-title" value="Untitled website" aria-label="Project title"><small>Autosaved</small></div>
+      <div class="toolbar-project"><span class="status-dot"></span><input id="project-title" value="Untitled website" aria-label="Project title"><small>Saved in this browser</small></div>
       <div class="toolbar-center">
         <button class="tool-button" id="undo-button" title="Undo" aria-label="Undo">↶</button>
         <button class="tool-button" id="redo-button" title="Redo" aria-label="Redo">↷</button>
@@ -28,13 +29,14 @@
         <button class="tool-button" id="reset-builder" title="Reset project" aria-label="Reset project">↻</button>
         <button class="tool-button" id="save-builder" title="Save project" aria-label="Save project">Save</button>
         <button class="tool-button" id="preview-builder" title="Preview website" aria-label="Preview website">Preview</button>
-        <button class="tool-button publish" id="export-builder" title="Download website" aria-label="Download website">Publish HTML</button>
+        <button class="tool-button publish" id="export-builder" title="Download standalone HTML" aria-label="Export HTML">Export HTML</button>
+        <button class="tool-button" data-sign-out hidden>Sign out</button>
       </div>
     </div>
 
     <div class="builder-workspace">
       <aside class="component-panel">
-        <div class="panel-title"><b>Components</b><small>Click or drag to canvas</small></div>
+        <div class="panel-title"><b>Website &amp; app blocks</b><small>Click or drag blocks; click canvas text to edit</small></div>
         <div class="component-search"><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"></div>
         <div class="component-list">
           <button class="component-item" draggable="true" data-component="navigation"><span>⌘</span><b>Navigation</b><small>Header menu</small></button>
@@ -46,6 +48,9 @@
           <button class="component-item" draggable="true" data-component="features"><span>▦</span><b>Feature grid</b><small>Three feature cards</small></button>
           <button class="component-item" draggable="true" data-component="testimonial"><span>“</span><b>Testimonial</b><small>Customer quote</small></button>
           <button class="component-item" draggable="true" data-component="form"><span>□</span><b>Contact form</b><small>Email capture form</small></button>
+          <button class="component-item" draggable="true" data-component="app-dashboard"><span>▤</span><b>App intro</b><small>Dashboard heading</small></button>
+          <button class="component-item" draggable="true" data-component="metrics"><span>▥</span><b>Metric cards</b><small>App overview stats</small></button>
+          <button class="component-item" draggable="true" data-component="data-table"><span>▦</span><b>Data table</b><small>App content table</small></button>
           <button class="component-item" draggable="true" data-component="divider"><span>—</span><b>Divider</b><small>Section separator</small></button>
           <button class="component-item" draggable="true" data-component="spacer"><span>↕</span><b>Spacer</b><small>Vertical spacing</small></button>
           <button class="component-item" draggable="true" data-component="footer"><span>▤</span><b>Footer</b><small>Page footer</small></button>
@@ -57,16 +62,16 @@
         <div class="canvas-viewport desktop" id="canvas-viewport">
           <div class="website-canvas" id="website-canvas" aria-label="Website canvas">
             <div class="canvas-element selected" data-block="navigation" draggable="true">
-              <nav class="built-nav"><b data-editable>My Website</b><span>Home</span><span>About</span><span>Services</span><button data-editable data-link="#">Get started</button></nav>
+              <nav class="built-nav"><b data-editable>My Website</b><span data-editable>Home</span><span data-editable>About</span><span data-editable>Services</span><button data-editable data-link="#">Get started</button></nav>
             </div>
             <div class="canvas-element" data-block="hero" draggable="true">
               <section class="built-hero"><small data-editable>WELCOME TO YOUR WEBSITE</small><h1 data-editable>Build something remarkable.</h1><p data-editable>Create a polished website with simple visual tools. No code required.</p><button data-editable data-link="#">Start now</button></section>
             </div>
             <div class="canvas-element" data-block="features" draggable="true">
-              <section class="built-features"><div><span>01</span><h3 data-editable>Fast to launch</h3><p data-editable>Go from idea to a polished page in minutes.</p></div><div><span>02</span><h3 data-editable>Easy to customize</h3><p data-editable>Change every detail without writing code.</p></div><div><span>03</span><h3 data-editable>Ready to publish</h3><p data-editable>Download your complete website with one click.</p></div></section>
+              <section class="built-features"><div><span data-editable>01</span><h3 data-editable>Fast to launch</h3><p data-editable>Go from idea to a polished page in minutes.</p></div><div><span data-editable>02</span><h3 data-editable>Easy to customize</h3><p data-editable>Change every detail without writing code.</p></div><div><span data-editable>03</span><h3 data-editable>Ready to publish</h3><p data-editable>Download your complete website with one click.</p></div></section>
             </div>
             <div class="canvas-element" data-block="testimonial" draggable="true">
-              <section class="built-testimonial"><span>“</span><blockquote data-editable>Our new website made the whole launch feel effortless.</blockquote><b data-editable>Alex Morgan — Product Lead</b></section>
+              <section class="built-testimonial"><span data-editable>“</span><blockquote data-editable>Our new website made the whole launch feel effortless.</blockquote><b data-editable>Alex Morgan — Product Lead</b></section>
             </div>
             <div class="canvas-element" data-block="footer" draggable="true">
               <footer class="built-footer"><b data-editable>My Website</b><span data-editable>© 2026. Built with KPT.</span></footer>
@@ -79,7 +84,7 @@
         <div class="inspector-tabs"><button class="active" data-inspector-tab="style">Style</button><button data-inspector-tab="settings">Settings</button></div>
         <div class="inspector-content" data-inspector-panel="style">
           <div class="selection-name"><small>SELECTED COMPONENT</small><b id="selected-component">Navigation</b></div>
-          <label class="inspector-field">Text<input id="property-text" type="text" placeholder="Edit selected text"></label>
+          <label class="inspector-field">Text<input id="property-text" type="text" placeholder="Edit selected canvas text"></label>
           <label class="inspector-field">Background<input id="property-background" type="color" value="#ffffff"></label>
           <label class="inspector-field">Text color<input id="property-color" type="color" value="#111318"></label>
           <label class="inspector-field">Padding <span id="padding-value">24px</span><input id="property-padding" type="range" min="0" max="96" value="24"></label>

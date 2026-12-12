@@ -1,27 +1,41 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documentation - KPT</title><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documentation - KPT</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
 <body>
   <div class="page-loader" aria-hidden="true"><span class="loader-mark">K</span><div class="loader-line"><i></i></div></div>
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a><nav class="main-nav"><a href="products.html">Product <span class="chevron">⌄</span></a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="resources.html">Resources</a></nav><div class="header-actions"><a class="login" href="docs.html">Log in</a><a class="button small" href="pricing.html">Start for Free</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a><nav class="main-nav"><a href="products.html">Product <span class="chevron">⌄</span></a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="resources.html">Builder</a></nav><div class="header-actions"><a class="login" href="login.html">Log in</a><a class="button small" href="resources.html">Open the builder</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
   <main class="subpage-main">
     <section class="page-hero"><span class="eyebrow">KPT DOCS</span><h1>Build with <span>confidence.</span></h1><p>Clear guides, practical examples, and everything you need to take your app from idea to launch.</p></section>
     <section class="section"><div class="docs-layout">
       <aside class="docs-sidebar"><h3>Documentation</h3><a class="active" href="#start">Getting started</a><a href="#builder">Visual builder</a><a href="#data">Data &amp; APIs</a><a href="#logic">Workflows</a><a href="#publish">Publishing</a><a href="#teams">Teams &amp; access</a></aside>
       <article class="docs-content">
         <input class="docs-search" type="search" placeholder="Search documentation..." aria-label="Search documentation">
-        <h2 id="start">Getting started</h2><p>Welcome to KPT. In a few minutes you can create a workspace, add a template, connect data, and publish a working app.</p>
-        <h3>Create your first app</h3><p>Start from a blank canvas or choose a template. Every app includes a responsive canvas, built-in data, and one-click publishing.</p>
-        <div class="code-block"><button class="copy-code">Copy</button><code>kpt create my-first-app\nkpt dev\nkpt publish</code></div>
-        <h3 id="builder">Use the visual builder</h3><p>Drag components from the library, configure properties in the right panel, and preview changes instantly. KPT creates responsive layouts automatically.</p>
-        <div class="docs-grid"><a class="doc-card" href="#data"><h3>Connect data →</h3><p>Bring in tables, APIs, and external databases.</p></a><a class="doc-card" href="#logic"><h3>Add logic →</h3><p>Build workflows with visual triggers and actions.</p></a><a class="doc-card" href="#publish"><h3>Publish an app →</h3><p>Deploy securely to a custom domain.</p></a><a class="doc-card" href="#teams"><h3>Invite your team →</h3><p>Manage roles, access, and collaboration.</p></a></div>
-        <h3 id="data">Data &amp; APIs</h3><p>KPT connects to REST APIs, GraphQL endpoints, and databases. Add authentication headers and map fields directly in the data panel.</p>
-        <h3 id="logic">Workflows</h3><p>Use visual nodes to respond to clicks, form submissions, schedules, and external events. Test each step before publishing.</p>
-        <h3 id="publish">Publishing</h3><p>Publishing creates a secure production build. Use your own domain or a KPT-hosted URL and roll back at any time.</p>
-        <h3 id="teams">Teams &amp; access</h3><p>Workspace owners can invite collaborators and assign Viewer, Editor, or Admin roles with granular permissions.</p>
+        <h2 id="start">Getting started</h2><p>KPT is a static, browser-based visual editor. Open the builder to start with a sample website, add components, or select a starter template.</p>
+        <h3>Create your first project</h3><p>Use the project title field to name your work. Drag or click a component to add it, select a canvas section to edit its text and appearance, and use Preview to see the result.</p>
+        <div class="code-block"><code>No setup or command line required.<br>Open Builder → Add components → Preview → Export HTML</code></div>
+        <h3 id="builder">Use the visual builder</h3><p>Move blocks by dragging or use the inspector controls to adjust text, colors, spacing, alignment, and links. Desktop and mobile preview buttons change the canvas width.</p>
+        <div class="docs-grid"><a class="doc-card" href="templates.html"><h3>Start from a template →</h3><p>Load a website layout or sample app dashboard.</p></a><a class="doc-card" href="#data"><h3>Use app components →</h3><p>Add sample metrics and a static table to an interface.</p></a><a class="doc-card" href="#publish"><h3>Export your project →</h3><p>Download a standalone HTML file to keep or host yourself.</p></a><a class="doc-card" href="login.html"><h3>Demo sign-in →</h3><p>Try a temporary browser-only sign-in flow.</p></a></div>
+        <h3 id="data">Project data and saving</h3><p>Projects are saved in your browser's local storage. The dashboard metrics and table are sample content only; KPT does not currently connect to a database, API, or live user accounts.</p>
+        <h3 id="logic">Forms and interactions</h3><p>Forms in an exported page show a local confirmation when submitted. No form data is sent to a server. The editor does not currently provide workflow automation or application back-end logic.</p>
+        <h3 id="publish">Exporting</h3><p>Choose Export HTML to download the front-end you have designed. KPT does not host websites or configure domains, so hosting and production deployment are up to you.</p>
+        <h3 id="teams">Accounts and collaboration</h3><p>The sign-in page is a demo only. It does not verify identities, store passwords, sync projects, or support team collaboration.</p>
       </article>
     </div></section>
   </main>
-  <footer><div class="footer-main"><div class="footer-brand"><h3>Build better apps, faster.</h3><div class="footer-logo"><span>K</span><i>◎</i><i>◉</i></div></div><div class="footer-col"><h4>Product</h4><a href="products.html">Features</a><a href="pricing.html">Pricing</a></div><div class="footer-col"><h4>Resources</h4><a href="docs.html">Docs</a><a href="resources.html">Blog</a></div></div><div class="copyright">© 2026 KPT. All rights reserved.</div></footer>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><a class="brand footer-brand-link" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a><p>Turn a rough idea into a website or app interface you can preview and export.</p><a class="footer-cta" href="resources.html">Open the builder →</a>
+        <nav class="footer-socials" aria-label="Social media">
+          <a href="https://www.instagram.com/thew.hitewolf1/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="social-dot" cx="18" cy="6" r="1"></circle></svg></a>
+          <a href="https://www.facebook.com/thew.hitewolf1" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.6V4a21 21 0 0 0-2.4-.1c-2.4 0-4 1.5-4 4.2V10H7.5v3h2.7v8z"></path></svg></a>
+          <a href="https://x.com/thew_hitewolf1" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 15.6 6.4 22H3.3l7.2-8.3L2.8 2h6.4l4.4 5.9zM17.8 20h1.7L8.3 3.9H6.4z"></path></svg></a>
+        </nav>
+      </div>
+      <div class="footer-col"><h4>Build</h4><a href="resources.html">Visual builder</a><a href="templates.html">Starter templates</a><a href="products.html">How it works</a></div>
+      <div class="footer-col"><h4>Explore</h4><a href="pricing.html">Plans</a><a href="docs.html">Guides</a><a href="login.html">Log in</a></div>
+      <div class="footer-col"><h4>About KPT</h4><a href="index.html">Home</a><a href="docs.html">Help &amp; limitations</a></div>
+    </div>
+    <div class="copyright"><span>© 2026 KPT. Build and export in your browser.</span><a href="login.html">Demo sign-in</a></div>
+  </footer>
   <script src="app.js"></script>
 </body></html>

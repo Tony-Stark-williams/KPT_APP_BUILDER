@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - KPT</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-loader" aria-hidden="true"><span class="loader-mark">K</span><div class="loader-line"><i></i></div></div>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="products.html">Product</a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a>
+    </nav>
+    <div class="header-actions"><a class="login" href="resources.html">Open builder</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </header>
+  <main class="login-main">
+    <section class="login-card" aria-labelledby="login-title">
+      <span class="eyebrow">WELCOME TO KPT</span>
+      <h1 id="login-title">Log in to your <span>workspace.</span></h1>
+      <p class="login-intro">This static-site demo doesn’t have a server or real user accounts. Sign in here to start a temporary, browser-only session.</p>
+      <form id="login-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+        <button class="button" type="submit">Continue to the builder</button>
+      </form>
+      <p class="login-note">Your password is only checked by the browser form and is never saved or sent anywhere. This is not secure account authentication.</p>
+      <a class="login-guest" href="resources.html">Continue without signing in →</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand footer-brand-link" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a>
+        <p>Turn a rough idea into a website or app interface you can preview and export.</p>
+        <a class="footer-cta" href="resources.html">Open the builder →</a>
+        <nav class="footer-socials" aria-label="Social media">
+          <a href="https://www.instagram.com/thew.hitewolf1/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="social-dot" cx="18" cy="6" r="1"></circle></svg></a>
+          <a href="https://www.facebook.com/thew.hitewolf1" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.6V4a21 21 0 0 0-2.4-.1c-2.4 0-4 1.5-4 4.2V10H7.5v3h2.7v8z"></path></svg></a>
+          <a href="https://x.com/thew_hitewolf1" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 15.6 6.4 22H3.3l7.2-8.3L2.8 2h6.4l4.4 5.9zM17.8 20h1.7L8.3 3.9H6.4z"></path></svg></a>
+        </nav>
+      </div>
+      <div class="footer-col"><h4>Build</h4><a href="resources.html">Visual builder</a><a href="templates.html">Starter templates</a><a href="products.html">How it works</a></div>
+      <div class="footer-col"><h4>Explore</h4><a href="pricing.html">Plans</a><a href="docs.html">Guides</a><a href="login.html">Log in</a></div>
+      <div class="footer-col"><h4>About KPT</h4><a href="index.html">Home</a><a href="docs.html">Help &amp; limitations</a></div>
+    </div>
+    <div class="copyright"><span>© 2026 KPT. Build and export in your browser.</span><a href="login.html">Demo sign-in</a></div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
