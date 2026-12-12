@@ -29,7 +29,7 @@
         <button class="tool-button" id="reset-builder" title="Reset project" aria-label="Reset project">↻</button>
         <button class="tool-button" id="save-builder" title="Save project" aria-label="Save project">Save</button>
         <button class="tool-button" id="preview-builder" title="Preview website" aria-label="Preview website">Preview</button>
-        <button class="tool-button publish" id="export-builder" title="Download standalone HTML" aria-label="Export HTML">Export HTML</button>
+        <button class="tool-button publish" id="export-builder" title="Download the complete multi-page website as a ZIP" aria-label="Export full website">Export full site</button>
         <button class="tool-button" data-sign-out hidden>Sign out</button>
       </div>
     </div>
@@ -59,6 +59,14 @@
 
       <section class="canvas-area">
         <div class="canvas-ruler"><span>0</span><span>320</span><span>640</span><span>960</span><span>1280</span></div>
+        <div class="page-manager">
+          <nav class="page-tabs" id="page-tabs" aria-label="Website pages"></nav>
+          <div class="page-actions">
+            <button type="button" class="page-action add-page" id="add-page">＋ <span>Add page</span></button>
+            <button type="button" class="page-action" id="rename-page">Rename</button>
+            <button type="button" class="page-action delete-page" id="delete-page">Delete</button>
+          </div>
+        </div>
         <div class="canvas-viewport desktop" id="canvas-viewport">
           <div class="website-canvas" id="website-canvas" aria-label="Website canvas">
             <div class="canvas-element selected" data-block="navigation" draggable="true">
@@ -96,7 +104,7 @@
           <label class="inspector-field">Page title<input id="page-title" type="text" value="My Website"></label>
           <label class="inspector-field">Page background<input id="page-background" type="color" value="#ffffff"></label>
           <label class="inspector-field">Link URL<input id="property-link" type="url" placeholder="https://example.com"></label>
-          <div class="settings-note"><b>Publishing</b><p>Download a complete standalone HTML file. It includes all current design styles and is ready to host anywhere.</p></div>
+          <div class="settings-note"><b>Full-site export</b><p>Export every page and its navigation together in a ZIP file. Unzip the download and host the included HTML pages.</p></div>
         </div>
       </aside>
     </div>
@@ -105,6 +113,18 @@
   <dialog class="preview-dialog" id="preview-dialog">
     <div class="preview-dialog-bar"><b>Website preview</b><button id="close-preview" aria-label="Close preview">×</button></div>
     <iframe id="preview-frame" title="Website preview"></iframe>
+  </dialog>
+
+  <dialog class="page-name-dialog" id="page-name-dialog">
+    <form method="dialog" id="page-name-form">
+      <h2 id="page-name-heading">Add a page</h2>
+      <label for="page-name-input">Page name</label>
+      <input id="page-name-input" maxlength="40" required autocomplete="off">
+      <div class="page-name-actions">
+        <button type="button" class="page-action" id="cancel-page-name">Cancel</button>
+        <button type="submit" class="button" id="confirm-page-name">Add page</button>
+      </div>
+    </form>
   </dialog>
 
   <script src="app.js"></script>

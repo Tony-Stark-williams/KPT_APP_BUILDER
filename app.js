@@ -164,6 +164,84 @@ function initVisualBuilder() {
     dashboard: ['navigation', 'app-dashboard', 'metrics', 'data-table', 'footer']
   };
 
+  let pages = [{
+    id: 'home',
+    name: 'Home',
+    slug: 'index',
+    title: 'My Website',
+    background: '#ffffff',
+    html: canvas.innerHTML
+  }];
+  let activePageId = 'home';
+  let pageDialogMode = 'add';
+
+  function getCurrentPage() {
+    return pages.find(page => page.id === activePageId) || pages[0];
+  }
+
+  function pageSlug(name, pageId) {
+    if (pageId === 'home' || pages[0]?.id === pageId) return 'index';
+    const base = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
+    let slug = base;
+    let suffix = 2;
+    while (pages.some(page => page.id !== pageId && page.slug === slug)) {
+      slug = `${base}-${suffix++}`;
+    }
+    return slug;
+  }
+
+  function updateCurrentPage() {
+    const page = getCurrentPage();
+    if (!page) return;
+    page.html = canvas.innerHTML;
+    page.title = document.querySelector('#page-title').value || page.name;
+    page.background = canvas.style.backgroundColor || '#ffffff';
+  }
+
+  function renderPageTabs() {
+    const tabs = document.querySelector('#page-tabs');
+    tabs.replaceChildren();
+    pages.forEach(page => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'page-tab';
+      tab.textContent = page.name;
+      tab.setAttribute('aria-current', page.id === activePageId ? 'page' : 'false');
+      tab.classList.toggle('active', page.id === activePageId);
+      tab.addEventListener('click', () => activatePage(page.id));
+      tabs.append(tab);
+    });
+    document.querySelector('#delete-page').disabled = pages.length <= 1;
+  }
+
+  function activatePage(pageId) {
+    if (pageId === activePageId) return;
+    updateCurrentPage();
+    activePageId = pageId;
+    const page = getCurrentPage();
+    if (!page) return;
+    canvas.innerHTML = page.html;
+    canvas.style.backgroundColor = page.background || '#ffffff';
+    pageBackground.value = rgbToHex(page.background || '#ffffff');
+    document.querySelector('#page-title').value = page.title || page.name;
+    bindAll();
+    selectBlock(canvas.querySelector('.canvas-element'));
+    renderPageTabs();
+    saveState();
+  }
+
+  function openPageNameDialog(mode) {
+    pageDialogMode = mode;
+    const dialog = document.querySelector('#page-name-dialog');
+    const input = document.querySelector('#page-name-input');
+    document.querySelector('#page-name-heading').textContent = mode === 'add' ? 'Add a page' : 'Rename page';
+    document.querySelector('#confirm-page-name').textContent = mode === 'add' ? 'Add page' : 'Save name';
+    input.value = mode === 'add' ? `Page ${pages.length + 1}` : getCurrentPage().name;
+    dialog.showModal();
+    input.focus();
+    input.select();
+  }
+
   function prepareEditableContent(block) {
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -243,19 +321,23 @@ function initVisualBuilder() {
   }
 
   function commit() {
+    updateCurrentPage();
     history = history.slice(0, historyIndex + 1);
-    history.push(canvas.innerHTML);
+    history.push(JSON.stringify({ pages, activePageId }));
     historyIndex = history.length - 1;
     saveState();
   }
 
   function saveState() {
     try {
+      updateCurrentPage();
       localStorage.setItem(storageKey, JSON.stringify({
         html: canvas.innerHTML,
         title: titleInput.value,
         background: canvas.style.backgroundColor,
-        device: document.querySelector('.canvas-viewport').className
+        device: document.querySelector('.canvas-viewport').className,
+        pages,
+        activePageId
       }));
       const status = document.querySelector('.toolbar-project small');
       if (status) {
@@ -274,22 +356,67 @@ function initVisualBuilder() {
       titleInput.value = template === 'dashboard'
         ? 'Team dashboard'
         : `${template.charAt(0).toUpperCase() + template.slice(1)} website`;
-      document.querySelector('#page-title').value = titleInput.value;
+      pages = [{
+        id: 'home',
+        name: 'Home',
+        slug: 'index',
+        title: 'Home',
+        background: '#ffffff',
+        html: canvas.innerHTML
+      }];
+      activePageId = 'home';
+      document.querySelector('#page-title').value = 'Home';
       localStorage.removeItem('kpt-builder-template');
+      renderPageTabs();
       commit();
       return;
     }
     try {
       const state = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      if (state.html) {
+      if (Array.isArray(state.pages) && state.pages.length) {
+        pages = state.pages
+          .filter(page => page && typeof page.id === 'string' && typeof page.html === 'string')
+          .map(page => ({
+            id: page.id,
+            name: typeof page.name === 'string' && page.name.trim() ? page.name : 'Page',
+            slug: typeof page.slug === 'string' && page.slug ? page.slug : 'page',
+            title: typeof page.title === 'string' ? page.title : page.name || 'Page',
+            background: typeof page.background === 'string' ? page.background : '#ffffff',
+            html: page.html
+          }));
+        if (!pages.length) throw new Error('The saved project does not contain any valid pages.');
+        pages[0].slug = 'index';
+        pages.slice(1).forEach(page => {
+          page.slug = pageSlug(page.name, page.id);
+        });
+        activePageId = pages.some(page => page.id === state.activePageId) ? state.activePageId : pages[0].id;
+        const page = getCurrentPage();
+        canvas.innerHTML = page.html;
+        titleInput.value = state.title || 'Untitled website';
+        canvas.style.backgroundColor = page.background;
+        pageBackground.value = rgbToHex(page.background);
+        document.querySelector('#page-title').value = page.title;
+        const viewport = document.querySelector('#canvas-viewport');
+        if (state.device) viewport.className = state.device;
+      } else if (state.html) {
+        pages = [{
+          id: 'home',
+          name: 'Home',
+          slug: 'index',
+          title: state.title || 'Home',
+          background: state.background || '#ffffff',
+          html: state.html
+        }];
+        activePageId = 'home';
         canvas.innerHTML = state.html;
         titleInput.value = state.title || 'Untitled website';
         canvas.style.backgroundColor = state.background || '#ffffff';
         pageBackground.value = rgbToHex(state.background || '#ffffff');
-        document.querySelector('#page-title').value = titleInput.value;
+        document.querySelector('#page-title').value = pages[0].title;
         const viewport = document.querySelector('#canvas-viewport');
         if (state.device) viewport.className = state.device;
       }
+      renderPageTabs();
     } catch {
       showToast('The saved project could not be restored.');
     }
@@ -312,6 +439,67 @@ function initVisualBuilder() {
       event.dataTransfer.setData('text/kpt-component', item.dataset.component);
       event.dataTransfer.effectAllowed = 'copy';
     });
+  });
+
+  document.querySelector('#add-page').addEventListener('click', () => openPageNameDialog('add'));
+  document.querySelector('#rename-page').addEventListener('click', () => openPageNameDialog('rename'));
+  document.querySelector('#cancel-page-name').addEventListener('click', () => {
+    document.querySelector('#page-name-dialog').close();
+  });
+  document.querySelector('#page-name-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = document.querySelector('#page-name-input').value.trim();
+    if (!name) return;
+    if (pageDialogMode === 'rename') {
+      const page = getCurrentPage();
+      const oldName = page.name;
+      page.name = name;
+      page.slug = pageSlug(name, page.id);
+      if (page.title === oldName) page.title = name;
+      document.querySelector('#page-title').value = page.title;
+      renderPageTabs();
+      commit();
+    } else {
+      updateCurrentPage();
+      const id = globalThis.crypto?.randomUUID?.() || `page-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const page = {
+        id,
+        name,
+        slug: pageSlug(name, id),
+        title: name,
+        background: '#ffffff',
+        html: [componentTemplates.navigation, componentTemplates.hero, componentTemplates.footer].join('')
+      };
+      pages.push(page);
+      activePageId = page.id;
+      canvas.innerHTML = page.html;
+      canvas.style.backgroundColor = page.background;
+      pageBackground.value = page.background;
+      document.querySelector('#page-title').value = page.title;
+      bindAll();
+      selectBlock(canvas.querySelector('.canvas-element'));
+      renderPageTabs();
+      commit();
+    }
+    document.querySelector('#page-name-dialog').close();
+  });
+  document.querySelector('#delete-page').addEventListener('click', () => {
+    if (pages.length <= 1) return;
+    const page = getCurrentPage();
+    if (!confirm(`Delete the "${page.name}" page? This cannot be undone.`)) return;
+    const deletedIndex = pages.findIndex(item => item.id === activePageId);
+    pages = pages.filter(item => item.id !== activePageId);
+    pages[0].slug = 'index';
+    const nextPage = pages[Math.min(deletedIndex, pages.length - 1)];
+    activePageId = nextPage.id;
+    canvas.innerHTML = nextPage.html;
+    canvas.style.backgroundColor = nextPage.background;
+    pageBackground.value = rgbToHex(nextPage.background);
+    document.querySelector('#page-title').value = nextPage.title;
+    bindAll();
+    selectBlock(canvas.querySelector('.canvas-element'));
+    renderPageTabs();
+    commit();
   });
 
   canvas.addEventListener('click', event => {
@@ -430,17 +618,33 @@ function initVisualBuilder() {
   document.querySelector('#undo-button').addEventListener('click', () => {
     if (historyIndex <= 0) return;
     historyIndex--;
-    canvas.innerHTML = history[historyIndex];
+    const snapshot = JSON.parse(history[historyIndex]);
+    pages = snapshot.pages;
+    activePageId = snapshot.activePageId;
+    const page = getCurrentPage();
+    canvas.innerHTML = page.html;
+    canvas.style.backgroundColor = page.background;
+    pageBackground.value = rgbToHex(page.background);
+    document.querySelector('#page-title').value = page.title;
     bindAll();
     selectBlock(canvas.querySelector('.canvas-element'));
+    renderPageTabs();
     saveState();
   });
   document.querySelector('#redo-button').addEventListener('click', () => {
     if (historyIndex >= history.length - 1) return;
     historyIndex++;
-    canvas.innerHTML = history[historyIndex];
+    const snapshot = JSON.parse(history[historyIndex]);
+    pages = snapshot.pages;
+    activePageId = snapshot.activePageId;
+    const page = getCurrentPage();
+    canvas.innerHTML = page.html;
+    canvas.style.backgroundColor = page.background;
+    pageBackground.value = rgbToHex(page.background);
+    document.querySelector('#page-title').value = page.title;
     bindAll();
     selectBlock(canvas.querySelector('.canvas-element'));
+    renderPageTabs();
     saveState();
   });
 
@@ -449,16 +653,28 @@ function initVisualBuilder() {
     showToast('Website saved in this browser.');
   });
   document.querySelector('#reset-builder').addEventListener('click', () => {
-    if (!confirm('Reset the website and remove the saved project?')) return;
+    if (!confirm('Reset the entire website and remove the saved project?')) return;
     localStorage.removeItem(storageKey);
     canvas.innerHTML = defaultCanvas;
     titleInput.value = 'Untitled website';
     canvas.style.backgroundColor = '#ffffff';
     pageBackground.value = '#ffffff';
+    document.querySelector('#page-title').value = 'Home';
+    pages = [{
+      id: 'home',
+      name: 'Home',
+      slug: 'index',
+      title: 'Home',
+      background: '#ffffff',
+      html: canvas.innerHTML
+    }];
+    activePageId = 'home';
     bindAll();
     selectBlock(canvas.querySelector('.canvas-element'));
-    history = [canvas.innerHTML];
+    renderPageTabs();
+    history = [JSON.stringify({ pages, activePageId })];
     historyIndex = 0;
+    saveState();
     showToast('Website reset.');
   });
 
@@ -495,12 +711,58 @@ function initVisualBuilder() {
     saveState();
   });
   document.querySelector('#page-title').addEventListener('input', event => {
-    titleInput.value = event.target.value;
     saveState();
   });
 
-  function buildExportHtml() {
-    const clone = canvas.cloneNode(true);
+  function buildExportHtml(page = getCurrentPage()) {
+    const pageCanvas = document.createElement('div');
+    pageCanvas.innerHTML = page.html;
+    const clone = pageCanvas;
+    const pageLinks = pages.map(item => ({ name: item.name, href: `${item.slug}.html` }));
+
+    clone.querySelectorAll('.built-nav').forEach(nav => {
+      const labels = [...nav.querySelectorAll('span')];
+      labels.forEach((label, index) => {
+        const destination = pageLinks[index];
+        if (!destination) {
+          label.remove();
+          return;
+        }
+        const link = document.createElement('a');
+        link.href = destination.href;
+        link.textContent = label.textContent;
+        link.className = 'kpt-page-link';
+        label.replaceWith(link);
+      });
+      labels.slice(pageLinks.length).forEach(label => label.remove());
+      for (let index = labels.length; index < pageLinks.length; index++) {
+        const link = document.createElement('a');
+        link.href = pageLinks[index].href;
+        link.textContent = pageLinks[index].name;
+        link.className = 'kpt-page-link';
+        nav.append(link);
+      }
+    });
+
+    if (!clone.querySelector('.built-nav')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'canvas-element';
+      const nav = document.createElement('nav');
+      nav.className = 'built-nav';
+      const brand = document.createElement('b');
+      brand.textContent = page.name;
+      nav.append(brand);
+      pageLinks.forEach(link => {
+        const anchor = document.createElement('a');
+        anchor.href = link.href;
+        anchor.textContent = link.name;
+        anchor.className = 'kpt-page-link';
+        nav.append(anchor);
+      });
+      wrapper.append(nav);
+      clone.prepend(wrapper);
+    }
+
     clone.querySelectorAll('.canvas-element').forEach(block => {
       block.removeAttribute('draggable');
       block.classList.remove('selected', 'dragging', 'drop-before');
@@ -522,9 +784,76 @@ function initVisualBuilder() {
     const responsiveStyles = document.createElement('style');
     responsiveStyles.textContent = '@media(max-width:650px){.built-metrics{grid-template-columns:1fr}.built-data-table{overflow:auto}.built-data-table table{min-width:500px}}';
     clone.append(responsiveStyles);
-    const title = titleInput.value || 'My Website';
+    const title = page.title || page.name || titleInput.value || 'My Website';
     const script = `document.querySelectorAll('.built-form form').forEach(form=>{form.addEventListener('submit',event=>{event.preventDefault();const button=form.querySelector('button');button.textContent='Message sent';form.reset();});});`;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${exportCss()}</style></head><body><main class="website-canvas" style="background:${canvas.style.backgroundColor || '#fff'}">${clone.innerHTML}</main><script>${script}</script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${exportCss()}</style></head><body><main class="website-canvas" style="background:${page.background || '#fff'}">${clone.innerHTML}</main><script>${script}</script></body></html>`;
+  }
+
+  function createZip(files) {
+    const encoder = new TextEncoder();
+    const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+      let crc = value;
+      for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+      return crc >>> 0;
+    });
+    const crc32 = bytes => {
+      let crc = 0xffffffff;
+      for (const byte of bytes) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+      return (crc ^ 0xffffffff) >>> 0;
+    };
+    const encodeHeader = (length, fields) => {
+      const bytes = new Uint8Array(length);
+      const view = new DataView(bytes.buffer);
+      for (const [offset, value, size] of fields) {
+        if (size === 2) view.setUint16(offset, value, true);
+        else view.setUint32(offset, value, true);
+      }
+      return bytes;
+    };
+    const localParts = [];
+    const centralParts = [];
+    let localOffset = 0;
+    const date = ((2026 - 1980) << 9) | (12 << 5) | 12;
+
+    files.forEach(file => {
+      const name = encoder.encode(file.name);
+      const data = typeof file.data === 'string' ? encoder.encode(file.data) : file.data;
+      const checksum = crc32(data);
+      const localHeader = encodeHeader(30, [
+        [0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2],
+        [10, 0, 2], [12, date, 2], [14, checksum, 4],
+        [18, data.length, 4], [22, data.length, 4], [26, name.length, 2], [28, 0, 2]
+      ]);
+      localParts.push(localHeader, name, data);
+      const centralHeader = encodeHeader(46, [
+        [0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2],
+        [12, 0, 2], [14, date, 2], [16, checksum, 4], [20, data.length, 4],
+        [24, data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2],
+        [34, 0, 2], [36, 0, 4], [42, localOffset, 4]
+      ]);
+      centralParts.push(centralHeader, name);
+      localOffset += localHeader.length + name.length + data.length;
+    });
+
+    const centralDirectory = new Uint8Array(centralParts.reduce((sum, part) => sum + part.length, 0));
+    let centralOffset = 0;
+    centralParts.forEach(part => {
+      centralDirectory.set(part, centralOffset);
+      centralOffset += part.length;
+    });
+    const end = encodeHeader(22, [
+      [0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2],
+      [8, files.length, 2], [10, files.length, 2],
+      [12, centralDirectory.length, 4], [16, localOffset, 4], [20, 0, 2]
+    ]);
+    const archiveParts = [...localParts, centralDirectory, end];
+    const archive = new Uint8Array(archiveParts.reduce((sum, part) => sum + part.length, 0));
+    let offset = 0;
+    archiveParts.forEach(part => {
+      archive.set(part, offset);
+      offset += part.length;
+    });
+    return new Blob([archive], { type: 'application/zip' });
   }
 
   function escapeHtml(value) {
@@ -543,21 +872,31 @@ function initVisualBuilder() {
   document.querySelector('#close-preview').addEventListener('click', () => document.querySelector('#preview-dialog').close());
 
   document.querySelector('#export-builder').addEventListener('click', () => {
-    const blob = new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' });
+    updateCurrentPage();
+    const files = pages.map(page => ({
+      name: `${page.slug}.html`,
+      data: buildExportHtml(page)
+    }));
+    files.push({
+      name: 'README.txt',
+      data: `KPT website export\n\nOpen index.html to view your website. The other HTML files are the additional pages, and the navigation links between them are included.\n\nTo publish, upload all files from this ZIP to the same folder on any static website host.\n\nThis export is a front-end only. Forms show a local confirmation and do not send data to a server.`
+    });
+    const blob = createZip(files);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${(titleInput.value || 'kpt-website').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
+    link.download = `${(titleInput.value || 'kpt-website').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kpt-website'}.zip`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Website HTML downloaded.');
+    showToast(`Full site exported: ${pages.length} page${pages.length === 1 ? '' : 's'}.`);
   });
 
   restoreState();
   bindAll();
-  history = [canvas.innerHTML];
+  renderPageTabs();
+  history = [JSON.stringify({ pages, activePageId })];
   historyIndex = 0;
   selectBlock(canvas.querySelector('.canvas-element'));
 

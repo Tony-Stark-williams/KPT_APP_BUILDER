@@ -733,6 +733,26 @@ footer { color:#fff; background:#1d2533; }
 .component-item small { color:#8b9099;font-size:8px;line-height:1.35; }
 .canvas-area { min-width:0;overflow:auto;padding:34px 45px 65px;background:#ecebf0; }
 .canvas-ruler { display:flex;justify-content:space-between;width:100%;max-width:900px;margin:0 auto 10px;color:#9b9aa2;font-size:8px; }
+.page-manager { width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 12px;padding:8px 10px;border:1px solid #e1dfe7;border-radius:10px;background:#fff; }
+.page-tabs { min-width:0;display:flex;align-items:center;gap:5px;overflow-x:auto; }
+.page-tab { flex:0 0 auto;padding:8px 12px;border:0;border-radius:7px;color:#646873;background:transparent;font:600 11px Inter,sans-serif;cursor:pointer; }
+.page-tab:hover { color:#6425f4;background:#f7f4ff; }
+.page-tab.active { color:#6425f4;background:#eee8ff; }
+.page-actions { flex:0 0 auto;display:flex;align-items:center;gap:5px; }
+.page-action { min-height:30px;padding:6px 9px;border:1px solid #e1dfe7;border-radius:7px;color:#454953;background:#fff;font:600 10px Inter,sans-serif;cursor:pointer; }
+.page-action:hover:not(:disabled) { color:#6425f4;border-color:#a58de4;background:#faf8ff; }
+.page-action:disabled { opacity:.45;cursor:not-allowed; }
+.page-action.add-page { color:#fff;border-color:#6425f4;background:#6425f4; }
+.page-action.delete-page { color:#a83232; }
+.page-name-dialog { width:min(92vw,420px);padding:0;border:1px solid #e5e2eb;border-radius:16px;box-shadow:0 24px 70px #17112640; }
+.page-name-dialog::backdrop { background:#15111e88; }
+.page-name-dialog form { display:grid;gap:12px;padding:25px; }
+.page-name-dialog h2 { margin:0 0 4px;font-size:21px; }
+.page-name-dialog label { font-size:12px;font-weight:700; }
+.page-name-dialog input { width:100%;padding:11px 12px;border:1px solid #dedce3;border-radius:8px;font:13px Inter,sans-serif; }
+.page-name-dialog input:focus { outline:2px solid #6425f455;border-color:#6425f4; }
+.page-name-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:8px; }
+.page-name-actions .button { min-height:34px;padding:0 14px;font-size:11px;cursor:pointer; }
 .canvas-viewport { width:100%;max-width:900px;min-height:720px;margin:auto;overflow:hidden;transition:width .3s ease;box-shadow:0 15px 45px #2d254224; }
 .canvas-viewport.mobile { width:390px; }
 .website-canvas { min-height:720px;background:#fff; }
@@ -837,6 +857,10 @@ footer { color:#fff; background:#1d2533; }
   .component-list { grid-template-columns:repeat(3,1fr); }
   .component-item { min-height:72px; }
   .canvas-area { padding:25px 15px 45px; }
+  .page-manager { align-items:flex-start;flex-direction:column; }
+  .page-tabs { width:100%; }
+  .page-actions { width:100%;justify-content:flex-end; }
+  .page-action { min-height:34px; }
   .canvas-viewport.mobile { width:100%; }
   .canvas-ruler { display:none; }
   .inspector-content { grid-template-columns:1fr 1fr; }
