@@ -12,7 +12,7 @@
   <header class="site-header builder-header">
     <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KPT</span></a>
     <nav class="main-nav"><a href="products.html">Product <span class="chevron">⌄</span></a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="resources.html">Builder</a></nav>
-    <div class="header-actions"><a class="login" href="login.html">Log in</a><a class="button small" href="index.html">View site</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    <div class="header-actions"><a class="login" href="login.html">Log in</a><button class="button small" type="button" id="open-site-preview">View site</button><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </header>
 
   <main class="visual-builder" id="visual-builder">
@@ -60,12 +60,15 @@
       <section class="canvas-area">
         <div class="canvas-ruler"><span>0</span><span>320</span><span>640</span><span>960</span><span>1280</span></div>
         <div class="page-manager">
-          <nav class="page-tabs" id="page-tabs" aria-label="Website pages"></nav>
-          <div class="page-actions">
-            <button type="button" class="page-action add-page" id="add-page">＋ <span>Add page</span></button>
-            <button type="button" class="page-action" id="rename-page">Rename</button>
-            <button type="button" class="page-action delete-page" id="delete-page">Delete</button>
+          <div class="page-manager-top">
+            <div class="page-manager-heading"><b>Pages</b><small>Add, rename, or switch website pages</small></div>
+            <div class="page-actions">
+              <button type="button" class="page-action add-page" id="add-page">＋ <span>Add page</span></button>
+              <button type="button" class="page-action" id="rename-page">Rename</button>
+              <button type="button" class="page-action delete-page" id="delete-page">Delete</button>
+            </div>
           </div>
+          <nav class="page-tabs" id="page-tabs" aria-label="Website pages"></nav>
         </div>
         <div class="canvas-viewport desktop" id="canvas-viewport">
           <div class="website-canvas" id="website-canvas" aria-label="Website canvas">
@@ -111,7 +114,7 @@
   </main>
 
   <dialog class="preview-dialog" id="preview-dialog">
-    <div class="preview-dialog-bar"><b>Website preview</b><button id="close-preview" aria-label="Close preview">×</button></div>
+    <div class="preview-dialog-bar"><b id="preview-dialog-title">Website preview</b><button id="close-preview" aria-label="Close preview">×</button></div>
     <iframe id="preview-frame" title="Website preview"></iframe>
   </dialog>
 

@@ -789,6 +789,43 @@ function initVisualBuilder() {
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${exportCss()}</style></head><body><main class="website-canvas" style="background:${page.background || '#fff'}">${clone.innerHTML}</main><script>${script}</script></body></html>`;
   }
 
+  function buildSitePreviewHtml(startPage = `${pages[0].slug}.html`) {
+    updateCurrentPage();
+    const siteFiles = Object.fromEntries(pages.map(page => [`${page.slug}.html`, buildExportHtml(page)]));
+    const serializedFiles = JSON.stringify(siteFiles).replace(/</g, '\\u003c');
+    const script = `(() => {
+      const files = ${serializedFiles};
+      const root = document.querySelector('#kpt-site-preview');
+      function render(file) {
+        if (!Object.prototype.hasOwnProperty.call(files, file)) return;
+        const page = new DOMParser().parseFromString(files[file], 'text/html');
+        const content = page.querySelector('main.website-canvas');
+        if (!content) return;
+        document.title = page.title;
+        root.className = content.className;
+        root.setAttribute('style', content.getAttribute('style') || '');
+        root.innerHTML = content.innerHTML;
+      }
+      root.addEventListener('click', event => {
+        const link = event.target.closest('a[href]');
+        const target = link?.getAttribute('href');
+        if (target && Object.prototype.hasOwnProperty.call(files, target)) {
+          event.preventDefault();
+          render(target);
+        }
+      });
+      root.addEventListener('submit', event => {
+        if (!event.target.matches('form')) return;
+        event.preventDefault();
+        const button = event.target.querySelector('button');
+        if (button) button.textContent = 'Message sent';
+        event.target.reset();
+      });
+      render('${startPage}');
+    })();`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site preview</title><style>${exportCss()}</style></head><body><main id="kpt-site-preview" class="website-canvas"></main><script>${script}</script></body></html>`;
+  }
+
   function createZip(files) {
     const encoder = new TextEncoder();
     const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
@@ -866,7 +903,14 @@ function initVisualBuilder() {
 
   document.querySelector('#preview-builder').addEventListener('click', () => {
     const dialog = document.querySelector('#preview-dialog');
-    document.querySelector('#preview-frame').srcdoc = buildExportHtml();
+    document.querySelector('#preview-dialog-title').textContent = 'Page preview';
+    document.querySelector('#preview-frame').srcdoc = buildSitePreviewHtml(`${getCurrentPage().slug}.html`);
+    dialog.showModal();
+  });
+  document.querySelector('#open-site-preview').addEventListener('click', () => {
+    const dialog = document.querySelector('#preview-dialog');
+    document.querySelector('#preview-dialog-title').textContent = 'Full site preview';
+    document.querySelector('#preview-frame').srcdoc = buildSitePreviewHtml();
     dialog.showModal();
   });
   document.querySelector('#close-preview').addEventListener('click', () => document.querySelector('#preview-dialog').close());
