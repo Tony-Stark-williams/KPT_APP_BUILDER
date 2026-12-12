@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in - KPT</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/layout-template.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,18 +17,39 @@
     <div class="header-actions"><a class="login" href="resources.html">Open builder</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </header>
   <main class="login-main">
-    <section class="login-card" aria-labelledby="login-title">
-      <span class="eyebrow">WELCOME TO KPT</span>
-      <h1 id="login-title">Log in to your <span>workspace.</span></h1>
-      <p class="login-intro">This static-site demo doesn’t have a server or real user accounts. Sign in here to start a temporary, browser-only session.</p>
-      <form id="login-form">
-        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
-        <button class="button" type="submit">Continue to the builder</button>
-      </form>
-      <p class="login-note">Your password is only checked by the browser form and is never saved or sent anywhere. This is not secure account authentication.</p>
-      <a class="login-guest" href="resources.html">Continue without signing in →</a>
-    </section>
+    <div class="login-shell">
+      <aside class="login-showcase" aria-label="KPT builder overview">
+        <div class="login-showcase-brand"><span class="brand-mark">K</span><span>KPT BUILDER</span></div>
+        <span class="login-kicker">YOUR NEXT IDEA STARTS HERE</span>
+        <h2>Make room for<br>your big idea.</h2>
+        <p>Design a website or app interface visually, preview it as you build, and take your HTML with you.</p>
+        <div class="login-preview" aria-hidden="true">
+          <div class="login-preview-bar"><i></i><i></i><i></i><span>Untitled project</span></div>
+          <div class="login-preview-body">
+            <div class="login-preview-sidebar"><b>K</b><i></i><i></i><i></i><i></i></div>
+            <div class="login-preview-canvas">
+              <span class="login-preview-label">YOUR CANVAS</span>
+              <b>Ideas into<br>interfaces.</b>
+              <i class="login-preview-button"></i>
+              <div class="login-preview-cards"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="login-benefits"><span>Visual editing</span><span>Live preview</span><span>HTML export</span></div>
+      </aside>
+      <section class="login-card" aria-labelledby="login-title">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1 id="login-title">Log in to KPT</h1>
+        <p class="login-intro">Enter your details to start a temporary demo session.</p>
+        <form id="login-form">
+          <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+          <button class="button" type="submit">Continue to the builder <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="login-note"><span aria-hidden="true">i</span><p>This is a browser-only demo, not secure account authentication. Your password is never saved or sent anywhere.</p></div>
+        <a class="login-guest" href="resources.html">Continue without signing in <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
   </main>
   <footer class="site-footer">
     <div class="footer-main">
