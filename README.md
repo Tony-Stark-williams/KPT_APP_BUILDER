@@ -4,7 +4,7 @@ A static, browser-based visual builder for website layouts and web-app interface
 
 ## Use
 
-Open `index.html` in a browser, choose **Start building**, and use the component panel to add sections. Select a section on the canvas to edit its text and appearance. Use the page tabs to add, rename, delete, and edit separate pages. Preview desktop or mobile layouts, save a draft in the current browser, or choose **Export full site** to download a ZIP containing every HTML page and working page links.
+Open `index.html` in a browser, choose **Start building**, and use the component panel to add sections or playable game blocks. Tic-tac-toe and Memory Match work in the builder and in previews and exports. Select a section on the canvas to edit its text and appearance. Use the page tabs to add, rename, delete, and edit separate pages. Preview desktop or mobile layouts, save a draft in the current browser, or choose **Export full site** to download a ZIP containing every HTML page and working page links.
 
 The Templates page includes a dashboard starter with sample metrics and a sample activity table.
 

@@ -811,6 +811,22 @@ footer { color:#fff; background:#1d2533; }
 .built-data-table th,.built-data-table td { padding:14px 12px;border-bottom:1px solid #e8e7ed; }
 .built-data-table th { color:#737986;font-size:11px;text-transform:uppercase; }
 .built-data-table td { font-size:13px; }
+.built-game { width:min(100%,560px);margin:0 auto;padding:56px 24px;text-align:center; }
+.built-game-kicker { color:#6425f4;font-size:10px;font-weight:800;letter-spacing:1.5px; }
+.built-game h2 { margin:9px 0;font-size:clamp(28px,5vw,40px);letter-spacing:-1px; }
+.built-game>p:not(.built-game-status) { margin:0 auto 22px;color:#68707b;font-size:14px;line-height:1.6; }
+.tic-tac-toe-board { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(100%,360px);margin:24px auto; }
+.tic-tac-toe-cell { display:grid;place-items:center;aspect-ratio:1;border:1px solid #e3dff0;border-radius:14px;color:#6425f4;background:#f8f6fc;font:800 clamp(34px,8vw,52px) Inter,sans-serif;cursor:pointer;transition:background .15s,transform .15s; }
+.tic-tac-toe-cell:hover:not(:disabled) { transform:translateY(-2px);background:#eee8ff; }
+.tic-tac-toe-cell[data-mark="O"] { color:#168878; }
+.tic-tac-toe-cell.is-winning { border-color:#a58de4;background:#e8e0ff; }
+.built-game-status { min-height:24px;margin:12px 0;color:#363947;font-size:14px;font-weight:700; }
+.built-game-reset { min-height:40px;padding:0 18px;border:0;border-radius:9px;color:#fff;background:#6425f4;font:700 12px Inter,sans-serif;cursor:pointer; }
+.memory-match-board { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,440px);margin:24px auto; }
+.memory-match-card { display:grid;place-items:center;aspect-ratio:1;border:1px solid #ded7f1;border-radius:12px;color:#fff;background:linear-gradient(145deg,#7041d2,#4f25ab);font-size:clamp(22px,6vw,34px);cursor:pointer;transition:transform .15s,background .15s; }
+.memory-match-card:hover:not(:disabled) { transform:translateY(-2px); }
+.memory-match-card[aria-pressed="true"],.memory-match-card.is-matched { border-color:#cfe9dd;background:#eaf7f0; }
+.memory-match-card.is-matched { cursor:default; }
 .built-divider { padding:20px 8%; }
 .built-divider i { display:block;height:1px;background:#dedbe5; }
 .built-spacer { height:80px; }
@@ -874,6 +890,8 @@ footer { color:#fff; background:#1d2533; }
   .built-features,.built-form { grid-template-columns:1fr;padding:45px 7%; }
   .built-testimonial blockquote { font-size:21px; }
   .built-footer { flex-direction:column;gap:10px; }
+  .built-game { padding:42px 18px; }
+  .tic-tac-toe-board,.memory-match-board { gap:7px; }
 }
 
 /* Browser-only demo sign-in */

@@ -116,6 +116,155 @@ function showToast(message) {
   showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
+function initializeGames(root = document) {
+  const games = selector => [
+    ...(root.matches?.(selector) ? [root] : []),
+    ...root.querySelectorAll(selector)
+  ];
+
+  games('[data-tic-tac-toe]').forEach(game => {
+    if (game._kptGameInitialized) return;
+    game._kptGameInitialized = true;
+    const board = game.querySelector('[data-game-board]');
+    const cells = [...game.querySelectorAll('[data-game-cell]')];
+    const status = game.querySelector('[data-game-status]');
+    const reset = game.querySelector('[data-game-reset]');
+    const winningLines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    let marks;
+    let turn;
+    let finished;
+
+    function startRound() {
+      marks = Array(9).fill('');
+      turn = 'X';
+      finished = false;
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.removeAttribute('data-mark');
+        cell.classList.remove('is-winning');
+        cell.disabled = false;
+        cell.setAttribute('aria-label', `Empty square ${cells.indexOf(cell) + 1}`);
+      });
+      status.textContent = "Player X's turn";
+    }
+
+    board.addEventListener('click', event => {
+      const cell = event.target.closest('[data-game-cell]');
+      if (!cell || !board.contains(cell) || finished || cell.disabled) return;
+      event.stopPropagation();
+      const index = cells.indexOf(cell);
+      if (index < 0) return;
+      marks[index] = turn;
+      cell.textContent = turn;
+      cell.dataset.mark = turn;
+      cell.setAttribute('aria-label', `Player ${turn}, square ${index + 1}`);
+      cell.disabled = true;
+      const winningLine = winningLines.find(([a, b, c]) => marks[a] && marks[a] === marks[b] && marks[a] === marks[c]);
+      if (winningLine) {
+        finished = true;
+        winningLine.forEach(position => cells[position].classList.add('is-winning'));
+        status.textContent = `Player ${turn} wins!`;
+      } else if (marks.every(Boolean)) {
+        finished = true;
+        status.textContent = "It's a draw!";
+      } else {
+        turn = turn === 'X' ? 'O' : 'X';
+        status.textContent = `Player ${turn}'s turn`;
+      }
+    });
+    reset.addEventListener('click', event => {
+      event.stopPropagation();
+      startRound();
+    });
+    startRound();
+  });
+
+  games('[data-memory-match]').forEach(game => {
+    if (game._kptGameInitialized) return;
+    game._kptGameInitialized = true;
+    const cards = [...game.querySelectorAll('[data-memory-card]')];
+    const status = game.querySelector('[data-game-status]');
+    const reset = game.querySelector('[data-game-reset]');
+    const faces = ['🚀', '🌙', '⭐', '🎲', '🎧', '⚽'];
+    let firstCard;
+    let locked;
+    let moves;
+    let matched;
+    let round = 0;
+
+    function startRound() {
+      round += 1;
+      const deck = [...faces, ...faces];
+      for (let index = deck.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
+      }
+      firstCard = null;
+      locked = false;
+      moves = 0;
+      matched = 0;
+      cards.forEach((card, index) => {
+        card.dataset.face = deck[index];
+        card.textContent = '?';
+        card.disabled = false;
+        card.setAttribute('aria-label', `Hidden card ${index + 1}`);
+        card.setAttribute('aria-pressed', 'false');
+        card.classList.remove('is-matched');
+      });
+      status.textContent = 'Find all 6 pairs. Moves: 0';
+    }
+
+    game.addEventListener('click', event => {
+      const card = event.target.closest('[data-memory-card]');
+      if (!card || !game.contains(card) || locked || card.disabled || card === firstCard) return;
+      event.stopPropagation();
+      card.textContent = card.dataset.face;
+      card.setAttribute('aria-label', `Card ${card.dataset.face}`);
+      card.setAttribute('aria-pressed', 'true');
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+      moves += 1;
+      const secondCard = card;
+      if (firstCard.dataset.face === secondCard.dataset.face) {
+        firstCard.disabled = true;
+        secondCard.disabled = true;
+        firstCard.classList.add('is-matched');
+        secondCard.classList.add('is-matched');
+        firstCard.setAttribute('aria-label', `Matched ${firstCard.dataset.face}`);
+        secondCard.setAttribute('aria-label', `Matched ${secondCard.dataset.face}`);
+        firstCard = null;
+        matched += 1;
+        status.textContent = matched === faces.length
+          ? `You won in ${moves} moves!`
+          : `Pair found! Moves: ${moves}`;
+        return;
+      }
+      locked = true;
+      const previousCard = firstCard;
+      firstCard = null;
+      const currentRound = round;
+      status.textContent = `Not a match. Moves: ${moves}`;
+      setTimeout(() => {
+        if (round !== currentRound) return;
+        [previousCard, secondCard].forEach(hiddenCard => {
+          hiddenCard.textContent = '?';
+          hiddenCard.setAttribute('aria-label', `Hidden card ${cards.indexOf(hiddenCard) + 1}`);
+          hiddenCard.setAttribute('aria-pressed', 'false');
+        });
+        locked = false;
+        status.textContent = `Find all 6 pairs. Moves: ${moves}`;
+      }, 700);
+    });
+    reset.addEventListener('click', event => {
+      event.stopPropagation();
+      startRound();
+    });
+    startRound();
+  });
+}
+
 function initVisualBuilder() {
   const canvas = document.querySelector('#website-canvas');
   if (!canvas) return;
@@ -149,6 +298,8 @@ function initVisualBuilder() {
     'app-dashboard': `<div class="canvas-element" data-block="app-dashboard" draggable="true"><section class="built-app-dashboard" style="padding:44px 6vw 25px;background:#f7f6fa"><small style="color:#737986;font-size:11px;font-weight:700;letter-spacing:.7px">WORKSPACE</small><h1 data-editable style="margin:10px 0;font-size:34px">Good morning, Alex</h1><p data-editable style="margin:0;color:#6b707b">Here is what's happening with your projects today.</p></section></div>`,
     metrics: `<div class="canvas-element" data-block="metrics" draggable="true"><section class="built-metrics" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:22px 6vw"><article style="display:grid;gap:10px;padding:22px;border:1px solid #e7e5eb;border-radius:12px"><small>Total revenue</small><b data-editable style="font-size:27px">$24,680</b><span style="color:#248859;font-size:12px">12.8% this month</span></article><article style="display:grid;gap:10px;padding:22px;border:1px solid #e7e5eb;border-radius:12px"><small>Active users</small><b data-editable style="font-size:27px">1,284</b><span style="color:#248859;font-size:12px">8.2% this month</span></article><article style="display:grid;gap:10px;padding:22px;border:1px solid #e7e5eb;border-radius:12px"><small>Open projects</small><b data-editable style="font-size:27px">18</b><span style="color:#248859;font-size:12px">Across 4 teams</span></article></section></div>`,
     'data-table': `<div class="canvas-element" data-block="data-table" draggable="true"><section class="built-data-table" style="padding:22px 6vw 50px"><h2 data-editable style="font-size:20px">Recent activity</h2><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:14px 12px;border-bottom:1px solid #e8e7ed;color:#737986;font-size:11px">Project</th><th style="padding:14px 12px;border-bottom:1px solid #e8e7ed;color:#737986;font-size:11px">Status</th><th style="padding:14px 12px;border-bottom:1px solid #e8e7ed;color:#737986;font-size:11px">Updated</th></tr></thead><tbody><tr><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Website redesign</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">In progress</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Today</td></tr><tr><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Customer portal</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Review</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Yesterday</td></tr><tr><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Mobile experience</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Planning</td><td style="padding:14px 12px;border-bottom:1px solid #e8e7ed">Jun 12</td></tr></tbody></table></section></div>`,
+    'tic-tac-toe': `<div class="canvas-element" data-block="tic-tac-toe" draggable="true"><section class="built-game built-tic-tac-toe" data-tic-tac-toe><small class="built-game-kicker">TWO-PLAYER GAME</small><h2 data-editable>Tic-tac-toe</h2><p data-editable>Take turns and get three marks in a row to win.</p><div class="tic-tac-toe-board" data-game-board role="group" aria-label="Tic-tac-toe board">${Array.from({ length: 9 }, (_, index) => `<button type="button" class="tic-tac-toe-cell" data-game-cell data-game-control aria-label="Empty square ${index + 1}"></button>`).join('')}</div><p class="built-game-status" data-game-status data-game-control role="status" aria-live="polite"></p><button type="button" class="built-game-reset" data-game-reset data-game-control>New game</button></section></div>`,
+    'memory-match': `<div class="canvas-element" data-block="memory-match" draggable="true"><section class="built-game built-memory-game" data-memory-match><small class="built-game-kicker">QUICK BRAIN GAME</small><h2 data-editable>Memory match</h2><p data-editable>Flip the cards and find all six matching pairs.</p><div class="memory-match-board" role="group" aria-label="Memory match cards">${Array.from({ length: 12 }, (_, index) => `<button type="button" class="memory-match-card" data-memory-card data-game-control aria-label="Hidden card ${index + 1}" aria-pressed="false"></button>`).join('')}</div><p class="built-game-status" data-game-status data-game-control role="status" aria-live="polite"></p><button type="button" class="built-game-reset" data-game-reset data-game-control>Shuffle and restart</button></section></div>`,
     divider: `<div class="canvas-element" data-block="divider" draggable="true"><section class="built-divider"><i></i></section></div>`,
     spacer: `<div class="canvas-element" data-block="spacer" draggable="true"><section class="built-spacer" aria-label="Spacer"></section></div>`,
     footer: `<div class="canvas-element" data-block="footer" draggable="true"><footer class="built-footer"><b data-editable>My Website</b><span data-editable>© 2026. Built with KPT.</span></footer></div>`
@@ -271,6 +422,7 @@ function initVisualBuilder() {
     while (walker.nextNode()) {
       const textNode = walker.currentNode;
       const parent = textNode.parentElement;
+      if (parent?.closest('[data-game-control]')) continue;
       if (textNode.textContent.trim() && parent && parent.children.length === 0) {
         parent.dataset.editable = '';
       }
@@ -282,6 +434,7 @@ function initVisualBuilder() {
 
   function bindBlock(block) {
     prepareEditableContent(block);
+    initializeGames(block);
     block.addEventListener('click', event => {
       event.stopPropagation();
       const editable = event.target.closest('[data-editable], [data-editable-placeholder]');
@@ -786,15 +939,15 @@ function initVisualBuilder() {
     responsiveStyles.textContent = '@media(max-width:650px){.built-metrics{grid-template-columns:1fr}.built-data-table{overflow:auto}.built-data-table table{min-width:500px}}';
     clone.append(responsiveStyles);
     const title = page.title || page.name || titleInput.value || 'My Website';
-    const script = `document.querySelectorAll('.built-form form').forEach(form=>{form.addEventListener('submit',event=>{event.preventDefault();const button=form.querySelector('button');button.textContent='Message sent';form.reset();});});`;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${exportCss()}</style></head><body><main class="website-canvas" style="background:${page.background || '#fff'}">${clone.innerHTML}</main><script>${script}</script></body></html>`;
+    const script = `(${initializeGames.toString()})(document);document.querySelectorAll('.built-form form').forEach(form=>{form.addEventListener('submit',event=>{event.preventDefault();const button=form.querySelector('button');button.textContent='Message sent';form.reset();});});`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${exportCss()}${exportGameCss()}</style></head><body><main class="website-canvas" style="background:${page.background || '#fff'}">${clone.innerHTML}</main><script>${script}</script></body></html>`;
   }
 
   function buildSitePreviewHtml(startPage = `${pages[0].slug}.html`) {
     updateCurrentPage();
     const siteFiles = Object.fromEntries(pages.map(page => [`${page.slug}.html`, buildExportHtml(page)]));
     const serializedFiles = JSON.stringify(siteFiles).replace(/</g, '\\u003c');
-    const script = `(() => {
+    const script = `const initializeKptGames=(${initializeGames.toString()});(() => {
       const files = ${serializedFiles};
       const root = document.querySelector('#kpt-site-preview');
       function render(file) {
@@ -806,6 +959,7 @@ function initVisualBuilder() {
         root.className = content.className;
         root.setAttribute('style', content.getAttribute('style') || '');
         root.innerHTML = content.innerHTML;
+        initializeKptGames(root);
       }
       root.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
@@ -824,7 +978,7 @@ function initVisualBuilder() {
       });
       render('${startPage}');
     })();`;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site preview</title><style>${exportCss()}</style></head><body><main id="kpt-site-preview" class="website-canvas"></main><script>${script}</script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site preview</title><style>${exportCss()}${exportGameCss()}</style></head><body><main id="kpt-site-preview" class="website-canvas"></main><script>${script}</script></body></html>`;
   }
 
   function createZip(files) {
@@ -900,6 +1054,10 @@ function initVisualBuilder() {
 
   function exportCss() {
     return `*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:#111318}.website-canvas{min-height:100vh;background:#fff}.canvas-element{width:100%}.built-nav{display:flex;align-items:center;gap:28px;padding:22px 6vw;background:#fff}.built-nav b{margin-right:auto;font-size:20px}.built-nav span{font-size:13px}.built-nav button,.built-nav a,.built-hero button,.built-hero a,.built-form button{padding:12px 22px;border:0;border-radius:99px;color:#fff;background:#6425f4;font-weight:700;text-decoration:none}.built-hero{padding:100px 8vw;text-align:center;background:#f4efff}.built-hero small{color:#6425f4;font-weight:800;letter-spacing:1px}.built-hero h1{max-width:900px;margin:20px auto;font-size:clamp(45px,7vw,88px);line-height:1}.built-hero p{max-width:670px;margin:0 auto 28px;color:#626671;font-size:18px}.built-heading,.built-paragraph{padding:60px 8vw}.built-heading h2{margin:0;font-size:42px}.built-paragraph p{max-width:780px;margin:0;font-size:18px;line-height:1.7}.built-button{text-align:center;padding:50px 8vw}.built-button button,.built-button a{display:inline-block;padding:13px 24px;border:0;border-radius:99px;color:#fff;background:#6425f4;font-weight:700;text-decoration:none}.built-image{padding:45px 8vw}.built-image>div{display:grid;place-items:center;min-height:300px;border-radius:16px;color:#6425f4;background:#eee8ff}.built-image span{font-size:50px}.built-image b,.built-image small{display:block}.built-features{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:70px 8vw}.built-features>div{padding:30px;border:1px solid #e3e0e8;border-radius:14px}.built-features>div>span{color:#6425f4;font-weight:800}.built-features h3{margin:18px 0 8px}.built-features p{color:#666d77;line-height:1.6}.built-testimonial{padding:80px 8vw;text-align:center;background:#1d2533;color:#fff}.built-testimonial>span{font-size:70px;color:#9e73ff}.built-testimonial blockquote{max-width:850px;margin:0 auto 20px;font-size:28px;line-height:1.45}.built-form{display:grid;grid-template-columns:1fr 1fr;gap:50px;padding:75px 8vw;background:#f7f5fb}.built-form h2{margin:0 0 12px;font-size:38px}.built-form p{color:#666d77}.built-form form{display:grid;gap:12px}.built-form input{padding:13px;border:1px solid #ddd9e4;border-radius:8px}.built-divider{padding:20px 8vw}.built-divider i{display:block;height:1px;background:#dedbe5}.built-spacer{height:80px}.built-footer{display:flex;justify-content:space-between;padding:35px 6vw;color:#fff;background:#1d2533}`;
+  }
+
+  function exportGameCss() {
+    return `.built-game{width:min(100%,560px);margin:0 auto;padding:56px 24px;text-align:center}.built-game-kicker{color:#6425f4;font-size:10px;font-weight:800;letter-spacing:1.5px}.built-game h2{margin:9px 0;font-size:clamp(28px,5vw,40px);letter-spacing:-1px}.built-game>p:not(.built-game-status){margin:0 auto 22px;color:#68707b;font-size:14px;line-height:1.6}.tic-tac-toe-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(100%,360px);margin:24px auto}.tic-tac-toe-cell{display:grid;place-items:center;aspect-ratio:1;border:1px solid #e3dff0;border-radius:14px;color:#6425f4;background:#f8f6fc;font:800 clamp(34px,8vw,52px) Inter,Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}.tic-tac-toe-cell:hover:not(:disabled){transform:translateY(-2px);background:#eee8ff}.tic-tac-toe-cell[data-mark=O]{color:#168878}.tic-tac-toe-cell.is-winning{border-color:#a58de4;background:#e8e0ff}.built-game-status{min-height:24px;margin:12px 0;color:#363947;font-size:14px;font-weight:700}.built-game-reset{min-height:40px;padding:0 18px;border:0;border-radius:9px;color:#fff;background:#6425f4;font:700 12px Inter,Arial,sans-serif;cursor:pointer}.memory-match-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,440px);margin:24px auto}.memory-match-card{display:grid;place-items:center;aspect-ratio:1;border:1px solid #ded7f1;border-radius:12px;color:#fff;background:linear-gradient(145deg,#7041d2,#4f25ab);font-size:clamp(22px,6vw,34px);cursor:pointer;transition:transform .15s,background .15s}.memory-match-card:hover:not(:disabled){transform:translateY(-2px)}.memory-match-card[aria-pressed=true],.memory-match-card.is-matched{border-color:#cfe9dd;background:#eaf7f0}.memory-match-card.is-matched{cursor:default}@media(max-width:760px){.built-game{padding:42px 18px}.tic-tac-toe-board,.memory-match-board{gap:7px}}`;
   }
 
   document.querySelector('#preview-builder').addEventListener('click', () => {
